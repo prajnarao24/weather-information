@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Sky— Weather & Safety</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=DM+Serif+Display:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="style.css"/>
+</head>
+<body class="weather-default">
+
+<!-- Animated sky background -->
+<div class="sky-bg">
+  <div class="sky-layer sky-1"></div>
+  <div class="sky-layer sky-2"></div>
+  <div class="stars" id="stars"></div>
+  <div class="clouds" id="clouds"></div>
+</div>
+
+<!-- Main -->
+<div class="app">
+
+  <!-- Header -->
+  <header class="header">
+    <div class="logo">
+      <span class="logo-icon">⛅</span>
+      <span class="logo-text">Weather prediction</span>
+    </div>
+    <div class="header-right">
+      <div class="time-display" id="timeDisplay"></div>
+      <div class="date-display" id="dateDisplay"></div>
+    </div>
+  </header>
+
+  <!-- Search -->
+  <section class="search-section">
+    <div class="search-eyebrow">Real-time weather intelligence</div>
+    <h1 class="search-headline">What's the weather like<br/><em>where you are?</em></h1>
+    <div class="search-bar">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="cityInput" placeholder="Enter any city in the world…" autocomplete="off"/>
+      <button id="getWeatherBtn">
+        <span class="btn-text">Search</span>
+        <span class="btn-icon">→</span>
+      </button>
+    </div>
+    <div class="quick-cities">
+      <span class="qc-label">Try:</span>
+      <button class="qc-btn" onclick="quickSearch('Mumbai')">Mumbai</button>
+      <button class="qc-btn" onclick="quickSearch('Delhi')">Delhi</button>
+      <button class="qc-btn" onclick="quickSearch('London')">London</button>
+      <button class="qc-btn" onclick="quickSearch('Tokyo')">Tokyo</button>
+      <button class="qc-btn" onclick="quickSearch('New York')">New York</button>
+    </div>
+  </section>
+
+  <!-- Loading -->
+  <div class="loader" id="loader">
+    <div class="loader-ring"></div>
+    <p>Fetching live weather data…</p>
+  </div>
+
+  <!-- Error -->
+  <div class="error-banner" id="errorBanner">
+    <span class="err-icon">⚠</span>
+    <span id="errorText">Something went wrong</span>
+    <button onclick="dismissError()">✕</button>
+  </div>
+
+  <!-- Results -->
+  <div class="results" id="results">
+
+    <!-- Hero card -->
+    <div class="hero-card" id="heroCard">
+      <div class="hero-left">
+        <div class="city-name" id="heroCity"></div>
+        <div class="country-name" id="heroCountry"></div>
+        <div class="hero-condition" id="heroCondition"></div>
+        <div class="hero-temp" id="heroTemp"></div>
+        <div class="hero-feels">Feels like <span id="heroFeels"></span></div>
+      </div>
+      <div class="hero-right">
+        <div class="weather-icon-big" id="heroBigIcon"></div>
+        <div class="hero-hi-lo">
+          <span class="hi">H: <span id="heroHigh"></span></span>
+          <span class="lo">L: <span id="heroLow"></span></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stats grid -->
+    <div class="stats-grid">
+      <div class="stat-card" id="sc-humidity">
+        <div class="stat-icon">💧</div>
+        <div class="stat-label">Humidity</div>
+        <div class="stat-val" id="sHumidity">—</div>
+        <div class="stat-bar-wrap"><div class="stat-bar" id="sHumidityBar"></div></div>
+      </div>
+      <div class="stat-card" id="sc-wind">
+        <div class="stat-icon">💨</div>
+        <div class="stat-label">Wind Speed</div>
+        <div class="stat-val" id="sWind">—</div>
+        <div class="wind-compass" id="windCompass">
+          <div class="compass-ring"></div>
+          <div class="compass-needle" id="compassNeedle">↑</div>
+          <div class="compass-labels">
+            <span class="cl n">N</span><span class="cl e">E</span>
+            <span class="cl s">S</span><span class="cl w">W</span>
+          </div>
+        </div>
+      </div>
+      <div class="stat-card" id="sc-pressure">
+        <div class="stat-icon">🌡</div>
+        <div class="stat-label">Pressure</div>
+        <div class="stat-val" id="sPressure">—</div>
+        <div class="stat-sub" id="sPressureSub"></div>
+      </div>
+      <div class="stat-card" id="sc-visibility">
+        <div class="stat-icon">👁</div>
+        <div class="stat-label">Visibility</div>
+        <div class="stat-val" id="sVisibility">—</div>
+        <div class="stat-sub" id="sVisibilitySub"></div>
+      </div>
+      <div class="stat-card" id="sc-rain">
+        <div class="stat-icon">🌧</div>
+        <div class="stat-label">Rain (1h)</div>
+        <div class="stat-val" id="sRain">—</div>
+        <div class="stat-sub" id="sRainSub"></div>
+      </div>
+      <div class="stat-card" id="sc-cloud">
+        <div class="stat-icon">☁️</div>
+        <div class="stat-label">Cloud Cover</div>
+        <div class="stat-val" id="sCloud">—</div>
+        <div class="stat-bar-wrap"><div class="stat-bar" id="sCloudBar" style="background:rgba(255,255,255,.4)"></div></div>
+      </div>
+    </div>
+
+    <!-- Sun & Sunrise/Sunset -->
+    <div class="sun-card">
+      <div class="sun-section">
+        <div class="sun-label">🌅 Sunrise</div>
+        <div class="sun-time" id="sunRise">—</div>
+      </div>
+      <div class="sun-arc-wrap">
+        <svg class="sun-arc" viewBox="0 0 200 110" fill="none">
+          <path d="M10 100 Q100 10 190 100" stroke="rgba(255,200,80,.3)" stroke-width="2" stroke-dasharray="4 4"/>
+          <path class="sun-arc-fill" id="sunArcFill" d="M10 100 Q100 10 190 100" stroke="rgba(255,200,80,.85)" stroke-width="2.5" stroke-linecap="round"/>
+          <circle class="sun-dot" id="sunDot" cx="100" cy="55" r="8" fill="#FFD560"/>
+        </svg>
+        <div class="sun-pct" id="sunPct">—</div>
+      </div>
+      <div class="sun-section">
+        <div class="sun-label">🌇 Sunset</div>
+        <div class="sun-time" id="sunSet">—</div>
+      </div>
+    </div>
+
+    <!-- Safety Advisory -->
+    <div class="safety-card" id="safetyCard">
+      <div class="safety-header">
+        <div class="safety-title">Safety Advisory</div>
+        <div class="risk-badge" id="riskBadge">—</div>
+      </div>
+      <div class="safety-messages" id="safetyMessages"></div>
+    </div>
+
+    <!-- Temp comparison bar -->
+    <div class="temp-card">
+      <div class="temp-card-title">Temperature Comfort Zone</div>
+      <div class="temp-spectrum">
+        <div class="ts-labels">
+          <span>Freezing</span><span>Cold</span><span>Mild</span><span>Warm</span><span>Hot</span><span>Extreme</span>
+        </div>
+        <div class="ts-bar">
+          <div class="ts-marker" id="tsActual">
+            <div class="ts-marker-dot"></div>
+            <div class="ts-marker-label" id="tsActualLabel">—</div>
+          </div>
+          <div class="ts-marker ts-feels" id="tsFeels">
+            <div class="ts-marker-dot" style="background:rgba(255,200,80,.8)"></div>
+            <div class="ts-marker-label" id="tsFeelsLabel">—</div>
+          </div>
+        </div>
+        <div class="ts-legend">
+          <span><span style="background:#60a5fa;width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:4px"></span>Actual</span>
+          <span><span style="background:rgba(255,200,80,.8);width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:4px"></span>Feels like</span>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /results -->
+
+</div><!-- /app -->
+
+<script src="app.js"></script>
+</body>
+</html>
