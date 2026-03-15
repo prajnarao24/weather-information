@@ -29,6 +29,25 @@ function updateClock() {
 updateClock();
 setInterval(updateClock, 1000);
 
+// ── Theme Toggle ───────────────────────────────────────────────────────────
+function toggleTheme() {
+  const isLight = document.body.classList.toggle('light-mode');
+  document.getElementById('themeIcon').textContent  = isLight ? '🌙' : '☀️';
+  document.getElementById('themeLabel').textContent = isLight ? 'Dark' : 'Light';
+  // Persist preference
+  localStorage.setItem('skyTheme', isLight ? 'light' : 'dark');
+}
+
+// Restore saved preference on load
+(function initTheme() {
+  const saved = localStorage.getItem('skyTheme');
+  if (saved === 'light') {
+    document.body.classList.add('light-mode');
+    document.getElementById('themeIcon').textContent  = '🌙';
+    document.getElementById('themeLabel').textContent = 'Dark';
+  }
+})();
+
 // ── Background Stars ───────────────────────────────────────────────────────
 function makeStars() {
   const container = document.getElementById('stars');
